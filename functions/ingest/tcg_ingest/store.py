@@ -2,12 +2,12 @@
 
 import time
 from collections.abc import Iterable
-from datetime import date
+from datetime import date, datetime
 from itertools import batched
 from typing import Any
 
 from tcg_ingest.transform import Prices, Row
-from tcg_shared.keys import price_key
+from tcg_shared.keys import ingest_status_key, price_key
 
 MAX_KEYS_PER_READ = 100
 RETRY_DELAYS = (0.1, 0.5, 2)
@@ -36,6 +36,19 @@ def read_prices(table: Any, product_ids: Iterable[int], day: date) -> dict[int, 
         for row in _batch_get(table, keys):
             found[id_by_pk[row["pk"]]] = row["prices"]
     return found
+
+
+def read_last_update(table: Any) -> datetime | None:
+    """The last TCGCSV update that was fully saved, or None before the first run."""
+    pk, sk = ingest_status_key()
+    row = table.get_item(Key={"pk": pk, "sk": sk}).get("Item")
+    return datetime.fromisoformat(row["lastUpdate"]) if row else None
+
+
+def save_last_update(table: Any, updated: datetime) -> None:
+    """Record that a TCGCSV update has been fully saved."""
+    pk, sk = ingest_status_key()
+    table.put_item(Item={"pk": pk, "sk": sk, "lastUpdate": updated.isoformat()})
 
 
 def _batch_get(table: Any, keys: list[dict[str, str]]) -> list[Row]:

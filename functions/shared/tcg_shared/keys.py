@@ -10,12 +10,14 @@ on the format. Each function returns a ``(pk, sk)`` tuple.
     Card latest   SET#{group_id}      CARD#{product_id}
     Card details  CARD#{product_id}   META
     Daily price   CARD#{product_id}   PRICE#{YYYY-MM-DD}
+    Ingest status INGEST              STATUS
 """
 
 from datetime import date, datetime
 
 GAMES_PK = "GAMES"
 CARD_META_SK = "META"
+INGEST_STATUS_KEY = ("INGEST", "STATUS")
 
 
 def require_id(name: str, value: int) -> int:
@@ -70,3 +72,8 @@ def price_key(product_id: int, day: date) -> tuple[str, str]:
     if not isinstance(day, date) or isinstance(day, datetime):
         raise ValueError(f"day must be a date (not datetime), got {day!r}")
     return (f"CARD#{require_id('product_id', product_id)}", f"PRICE#{day.isoformat()}")
+
+
+def ingest_status_key() -> tuple[str, str]:
+    """Key for the single row recording the last TCGCSV update that was fully saved."""
+    return INGEST_STATUS_KEY

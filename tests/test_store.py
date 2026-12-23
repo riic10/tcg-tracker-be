@@ -1,34 +1,21 @@
 """These tests use moto's in-memory imitation of AWS, never the real account."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
-import boto3
 import pytest
-from moto import mock_aws
 
-from tcg_ingest.store import RETRY_DELAYS, read_prices, write_rows
+from tcg_ingest.store import (
+    RETRY_DELAYS,
+    read_last_update,
+    read_prices,
+    save_last_update,
+    write_rows,
+)
 from tcg_shared.keys import price_key
 
 DAY = date(2026, 12, 16)
 PRICES = {"Normal": {"market": Decimal("2.00"), "low": Decimal("1.50")}}
-
-
-@pytest.fixture
-def table():
-    with mock_aws():
-        yield boto3.resource("dynamodb", region_name="us-east-1").create_table(
-            TableName="test",
-            KeySchema=[
-                {"AttributeName": "pk", "KeyType": "HASH"},
-                {"AttributeName": "sk", "KeyType": "RANGE"},
-            ],
-            AttributeDefinitions=[
-                {"AttributeName": "pk", "AttributeType": "S"},
-                {"AttributeName": "sk", "AttributeType": "S"},
-            ],
-            BillingMode="PAY_PER_REQUEST",
-        )
 
 
 @pytest.fixture
@@ -93,3 +80,10 @@ def test_raises_if_keys_are_always_skipped(table, sleeps, monkeypatch):
     with pytest.raises(RuntimeError):
         read_prices(table, [1], DAY)
     assert sleeps == list(RETRY_DELAYS)
+
+
+def test_remembers_the_last_update(table):
+    assert read_last_update(table) is None
+    updated = datetime(2026, 12, 23, 20, 6, 5, tzinfo=UTC)
+    save_last_update(table, updated)
+    assert read_last_update(table) == updated

@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 import pytest
 
-from tcg_shared.keys import card_key, card_meta_key, game_key, price_key, set_key
+from tcg_shared.keys import card_key, card_meta_key, game_key, ingest_status_key, price_key, set_key
 
 
 def test_game_key():
@@ -30,6 +30,10 @@ def test_card_meta_shares_partition_with_prices_but_not_sk_prefix():
 
 def test_price_key():
     assert price_key(610000, date(2026, 12, 23)) == ("CARD#610000", "PRICE#2026-12-23")
+
+
+def test_ingest_status_key():
+    assert ingest_status_key() == ("INGEST", "STATUS")
 
 
 def test_price_keys_sort_in_date_order():
