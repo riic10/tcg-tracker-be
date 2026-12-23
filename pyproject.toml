@@ -6,20 +6,24 @@ requires-python = ">=3.14"
 dependencies = []
 
 [project.optional-dependencies]
+# Packaged with the ingest Lambda. boto3 is left out because Lambda provides it.
+ingest = ["requests>=2.32,<3"]
 dev = [
+    "tcg-tracker-be[ingest]",
     "pytest>=8",
     "ruff>=0.8",
     "boto3",
     "moto[dynamodb]>=5",
+    "responses>=0.25",
 ]
 
 [build-system]
 requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
-# The shared package lives under functions/shared so each Lambda can bundle it.
+# One folder per Lambda, plus the code they share.
 [tool.setuptools.packages.find]
-where = ["functions/shared"]
+where = ["functions/shared", "functions/ingest"]
 
 [tool.ruff]
 line-length = 100
@@ -29,7 +33,7 @@ target-version = "py314"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["tcg_shared"]
+known-first-party = ["tcg_shared", "tcg_ingest"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
