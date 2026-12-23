@@ -1,0 +1,27 @@
+{
+  "games": [
+    {
+      "category_id": 89,
+      "name": "Riftbound",
+      "sets": [
+        { "group_id": 24344, "name": "Origins" },
+        { "group_id": 24519, "name": "Spiritforged" },
+        { "group_id": 24560, "name": "Unleashed" },
+        { "group_id": 24698, "name": "Vendetta" },
+        { "group_id": 24819, "name": "Radiance" }
+      ]
+    },
+    {
+      "category_id": 3,
+      "name": "Pokemon",
+      "sets": [
+        { "group_id": 23821, "name": "SV: Prismatic Evolutions" },
+        { "group_id": 24587, "name": "ME03: Perfect Order" },
+        { "group_id": 24655, "name": "ME04: Chaos Rising" },
+        { "group_id": 24688, "name": "ME05: Pitch Black" },
+        { "group_id": 24722, "name": "ME: 30th Celebration" },
+        { "group_id": 24831, "name": "ME06: Delta Reign" }
+      ]
+    }
+  ]
+}
