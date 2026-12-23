@@ -3,7 +3,14 @@ from decimal import Decimal
 
 import pytest
 
-from tcg_ingest.transform import card_rows, game_row, group_prices, is_card, set_row
+from tcg_ingest.transform import (
+    card_rows,
+    game_row,
+    group_prices,
+    is_card,
+    price_changes,
+    set_row,
+)
 
 DAY = date(2026, 12, 23)
 PRICES = {"Normal": {"market": Decimal("0.10"), "low": Decimal("0.01")}}
@@ -68,6 +75,43 @@ def test_group_prices_keeps_a_real_zero():
     assert group_prices([price(1, low="0")])[1]["Normal"]["low"] == 0
 
 
+def market(value):
+    return {"Normal": {"market": Decimal(value)}}
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expected"),
+    [
+        ("2.00", "2.50", "25.0"),
+        ("2.00", "1.00", "-50.0"),
+        ("3.00", "4.00", "33.3"),
+        ("2.00", "2.00", "0.0"),
+        ("2.00", "0", "-100.0"),
+    ],
+)
+def test_price_changes(old, new, expected):
+    assert price_changes(market(old), market(new)) == {"Normal": Decimal(expected)}
+
+
+def test_tiny_drop_is_not_negative_zero():
+    assert str(price_changes(market("10000"), market("9999.99"))["Normal"]) == "0.0"
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ({}, market("1.00")),
+        (market("1.00"), {}),
+        (market("0"), market("1.00")),
+        ({"Foil": {"market": Decimal("1.00")}}, market("1.00")),
+        ({"Normal": {"low": Decimal("1.00")}}, market("1.00")),
+        (market("1.00"), {"Normal": {"low": Decimal("1.00")}}),
+    ],
+)
+def test_price_changes_needs_a_market_price_on_both_days(old, new):
+    assert price_changes(old, new) == {}
+
+
 def test_game_row():
     assert game_row(3, "Pokemon") == {
         "pk": "GAMES",
@@ -108,8 +152,11 @@ def test_card_rows():
         "productUrl": "https://shop.example/610356",
         "prices": PRICES,
         "priceDate": "2026-12-23",
+        "change7d": {"Normal": Decimal("25.0")},
     }
-    assert card_rows(product(Number="001/131", Rarity="Common"), PRICES, DAY) == [
+    assert card_rows(
+        product(Number="001/131", Rarity="Common"), PRICES, DAY, {"Normal": Decimal("25.0")}
+    ) == [
         {"pk": "SET#23821", "sk": "CARD#610356", **details},
         {"pk": "CARD#610356", "sk": "META", **details},
         {"pk": "CARD#610356", "sk": "PRICE#2026-12-23", "prices": PRICES},
@@ -117,10 +164,11 @@ def test_card_rows():
 
 
 def test_card_rows_leaves_out_missing_details():
-    row = card_rows(product(Rarity="None"), PRICES, DAY)[0]
+    row = card_rows(product(Rarity="None"), PRICES, DAY, {})[0]
     assert "number" not in row
     assert "rarity" not in row
+    assert "change7d" not in row
 
 
 def test_card_without_prices_has_no_rows():
-    assert card_rows(product(Rarity="Common"), {}, DAY) == []
+    assert card_rows(product(Rarity="Common"), {}, DAY, {}) == []

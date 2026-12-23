@@ -5,7 +5,7 @@ Fields with no value are left out instead of being stored as null or zero.
 
 from collections import defaultdict
 from datetime import date, datetime
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from tcg_shared.keys import card_key, card_meta_key, game_key, price_key, set_key
@@ -36,6 +36,20 @@ def group_prices(prices: list[dict[str, Any]]) -> dict[int, Prices]:
     return dict(grouped)
 
 
+def price_changes(old: Prices, new: Prices) -> dict[str, Decimal]:
+    """Percent change in market price for each version, such as {"Normal": 25.0}.
+
+    A version is left out unless it has a market price on both days.
+    """
+    changes = {}
+    for version, values in new.items():
+        before, after = old.get(version, {}).get("market"), values.get("market")
+        if before and after is not None:  # a zero "before" has no percent change
+            percent = (after - before) / before * 100
+            changes[version] = percent.quantize(Decimal("0.1"), ROUND_HALF_UP) + 0  # no "-0.0"
+    return changes
+
+
 def game_row(category_id: int, name: str) -> Row:
     """The row that puts a game in the games list."""
     return _row(game_key(category_id), {"categoryId": category_id, "name": name})
@@ -56,7 +70,9 @@ def set_row(group: dict[str, Any]) -> Row:
     )
 
 
-def card_rows(product: dict[str, Any], prices: Prices, day: date) -> list[Row]:
+def card_rows(
+    product: dict[str, Any], prices: Prices, day: date, change_7d: dict[str, Decimal]
+) -> list[Row]:
     """A card's three rows: in its set, its own details, and the day's price.
 
     Returns no rows if the card has no prices that day.
@@ -76,6 +92,7 @@ def card_rows(product: dict[str, Any], prices: Prices, day: date) -> list[Row]:
         "productUrl": product.get("url"),
         "prices": prices,
         "priceDate": day.isoformat(),
+        "change7d": change_7d or None,
     }
     return [
         _row(card_key(group_id, product_id), details),
