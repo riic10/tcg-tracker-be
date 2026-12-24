@@ -22,8 +22,10 @@ jobs:
         with:
           python-version: "3.14" # matches the Lambda runtime
           cache: pip
-          cache-dependency-path: pyproject.toml
-      - run: pip install -e ".[dev]"
+          cache-dependency-path: |
+            pyproject.toml
+            functions/*/requirements.txt
+      - run: pip install -e ".[dev]" -r functions/ingest/requirements.txt
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest

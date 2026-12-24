@@ -6,10 +6,7 @@ requires-python = ">=3.14"
 dependencies = []
 
 [project.optional-dependencies]
-# Packaged with the ingest Lambda. boto3 is left out because Lambda provides it.
-ingest = ["requests>=2.32,<3"]
 dev = [
-    "tcg-tracker-be[ingest]",
     "pytest>=8",
     "ruff>=0.8",
     "boto3",
