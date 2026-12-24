@@ -9,7 +9,7 @@ dependencies = []
 dev = [
     "pytest>=8",
     "ruff>=0.8",
-    "boto3",
+    "boto3[crt]", # crt lets it use the `aws login` sign-in
     "moto[dynamodb]>=5",
     "responses>=0.25",
     "py7zr>=1.1", # scripts/backfill.py
