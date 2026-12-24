@@ -21,7 +21,7 @@ build-backend = "setuptools.build_meta"
 
 # One folder per Lambda, plus the code they share.
 [tool.setuptools.packages.find]
-where = ["functions/shared", "functions/ingest"]
+where = ["functions/shared", "functions/ingest", "functions/api"]
 
 [tool.ruff]
 line-length = 100
@@ -31,7 +31,7 @@ target-version = "py314"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["tcg_shared", "tcg_ingest", "backfill"]
+known-first-party = ["tcg_shared", "tcg_ingest", "tcg_api", "backfill"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
