@@ -20,6 +20,8 @@ export interface ApiStackProps extends StackProps {
 }
 
 export class ApiStack extends Stack {
+  readonly domain: string;
+
   constructor(scope: Construct, id: string, props: ApiStackProps) {
     super(scope, id, props);
 
@@ -56,6 +58,7 @@ export class ApiStack extends Stack {
       throttle: { rateLimit: 10, burstLimit: 20 },
     });
 
+    this.domain = `${api.apiId}.execute-api.${this.region}.${this.urlSuffix}`;
     new CfnOutput(this, 'ApiUrl', { value: stage.url });
   }
 }
