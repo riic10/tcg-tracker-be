@@ -9,7 +9,7 @@ const REPO = path.join(__dirname, '..', '..');
 export const PYTHON = Runtime.PYTHON_3_14;
 
 export interface PythonCodeProps {
-  readonly requirements: string;
+  readonly requirements?: string;
   readonly include: Record<string, string>;
 }
 
@@ -19,9 +19,10 @@ export function pythonCode({ requirements, include }: PythonCodeProps): Code {
     assetHashType: AssetHashType.OUTPUT,
     bundling: {
       image: PYTHON.bundlingImage,
+      environment: { CONTENTS: JSON.stringify({ requirements, include }) },
       local: {
         tryBundle(outputDir: string): boolean {
-          installForLambda(path.join(REPO, requirements), outputDir);
+          if (requirements) installForLambda(path.join(REPO, requirements), outputDir);
           for (const [target, source] of Object.entries(include)) {
             cpSync(path.join(REPO, source), path.join(outputDir, target), {
               recursive: true,
