@@ -7,7 +7,8 @@ import requests
 
 BASE_URL = "https://tcgcsv.com"
 USER_AGENT = "tcg-tracker/0.1"
-REQUEST_DELAY = 0.25
+REQUEST_DELAY = 0.25  # seconds between requests
+ARCHIVE_DELAY = 5  # TCGCSV allows one archive request every 5 seconds
 TIMEOUT = 20  # seconds
 RETRY_DELAYS = (1, 2, 4)  # seconds to wait before each retry
 
@@ -48,7 +49,8 @@ class TcgCsvClient:
 
     def price_archive(self, day: date) -> bytes:
         """Every game's prices for a past day, as a .7z file. Used only by the backfill."""
-        return self._get(f"/archive/tcgplayer/prices-{day}.ppmd.7z").content
+        path = f"/archive/tcgplayer/prices-{day}.ppmd.7z"
+        return self._get(path, delay=ARCHIVE_DELAY).content
 
     def _get_results(self, path: str) -> list[dict[str, Any]]:
         body = self._get(path).json(parse_float=Decimal)
@@ -59,11 +61,11 @@ class TcgCsvClient:
             raise ValueError(f"TCGCSV sent no results list for {path}")
         return results
 
-    def _get(self, path: str) -> requests.Response:
+    def _get(self, path: str, delay: float = REQUEST_DELAY) -> requests.Response:
         """Download a path, retrying temporary problems. Other errors raise straight away."""
         for retry_delay in RETRY_DELAYS:
             try:
-                response = self._send(path)
+                response = self._send(path, delay)
             except TEMPORARY_ERRORS:
                 pass
             else:
@@ -72,12 +74,12 @@ class TcgCsvClient:
                     return response
             time.sleep(retry_delay)
 
-        response = self._send(path)
+        response = self._send(path, delay)
         response.raise_for_status()
         return response
 
-    def _send(self, path: str) -> requests.Response:
+    def _send(self, path: str, delay: float) -> requests.Response:
         if self._has_sent_request:
-            time.sleep(REQUEST_DELAY)
+            time.sleep(delay)
         self._has_sent_request = True
         return self._session.get(BASE_URL + path, timeout=TIMEOUT)

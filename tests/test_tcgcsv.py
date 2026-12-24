@@ -7,7 +7,14 @@ import pytest
 import requests
 import responses
 
-from tcg_ingest.tcgcsv import BASE_URL, REQUEST_DELAY, RETRY_DELAYS, TIMEOUT, TcgCsvClient
+from tcg_ingest.tcgcsv import (
+    ARCHIVE_DELAY,
+    BASE_URL,
+    REQUEST_DELAY,
+    RETRY_DELAYS,
+    TIMEOUT,
+    TcgCsvClient,
+)
 
 GROUPS_URL = f"{BASE_URL}/tcgplayer/3/groups"
 PRICES_URL = f"{BASE_URL}/tcgplayer/3/23821/prices"
@@ -55,6 +62,16 @@ def test_groups_products_and_prices_use_the_right_urls(web):
 def test_price_archive(web):
     web.get(f"{BASE_URL}/archive/tcgplayer/prices-2026-12-22.ppmd.7z", body=b"7z data")
     assert TcgCsvClient().price_archive(date(2026, 12, 22)) == b"7z data"
+
+
+def test_waits_longer_between_archives_even_when_retrying(web, sleeps):
+    url = f"{BASE_URL}/archive/tcgplayer/prices-2026-12-22.ppmd.7z"
+    web.get(url, status=429)
+    web.get(url, body=b"7z data")
+    client = TcgCsvClient()
+    client.price_archive(date(2026, 12, 22))
+    client.price_archive(date(2026, 12, 22))
+    assert sleeps == [RETRY_DELAYS[0], ARCHIVE_DELAY, ARCHIVE_DELAY]
 
 
 def test_prices_are_exact_decimals(web):
