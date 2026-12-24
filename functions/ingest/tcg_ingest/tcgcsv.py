@@ -1,5 +1,5 @@
 import time
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -45,6 +45,10 @@ class TcgCsvClient:
     def prices(self, category_id: int, group_id: int) -> list[dict[str, Any]]:
         """Current prices for a set: one entry per product and version (Normal, Foil, ...)."""
         return self._get_results(f"/tcgplayer/{category_id}/{group_id}/prices")
+
+    def price_archive(self, day: date) -> bytes:
+        """Every game's prices for a past day, as a .7z file. Used only by the backfill."""
+        return self._get(f"/archive/tcgplayer/prices-{day}.ppmd.7z").content
 
     def _get_results(self, path: str) -> list[dict[str, Any]]:
         body = self._get(path).json(parse_float=Decimal)

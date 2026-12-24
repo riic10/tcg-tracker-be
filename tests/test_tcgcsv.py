@@ -1,6 +1,6 @@
 """These tests use fake responses. The `responses` library blocks real requests."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
@@ -50,6 +50,11 @@ def test_groups_products_and_prices_use_the_right_urls(web):
     assert client.groups(3) == [{"groupId": 23821}]
     assert client.products(3, 23821) == [{"productId": 1}]
     assert client.prices(3, 23821) == [{"productId": 1, "marketPrice": 5}]
+
+
+def test_price_archive(web):
+    web.get(f"{BASE_URL}/archive/tcgplayer/prices-2026-12-22.ppmd.7z", body=b"7z data")
+    assert TcgCsvClient().price_archive(date(2026, 12, 22)) == b"7z data"
 
 
 def test_prices_are_exact_decimals(web):

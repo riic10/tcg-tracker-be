@@ -97,8 +97,13 @@ def card_rows(
     return [
         _row(card_key(group_id, product_id), details),
         _row(card_meta_key(product_id), details),
-        _row(price_key(product_id, day), {"prices": prices}),
+        price_row(product_id, prices, day),
     ]
+
+
+def price_row(product_id: int, prices: Prices, day: date) -> Row:
+    """A card's prices for one day, used to draw its chart."""
+    return _row(price_key(product_id, day), {"prices": prices})
 
 
 def _extended_data(product: dict[str, Any]) -> dict[str, str]:

@@ -12,6 +12,7 @@ dev = [
     "boto3",
     "moto[dynamodb]>=5",
     "responses>=0.25",
+    "py7zr>=1.1", # scripts/backfill.py
 ]
 
 [build-system]
@@ -30,7 +31,8 @@ target-version = "py314"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["tcg_shared", "tcg_ingest"]
+known-first-party = ["tcg_shared", "tcg_ingest", "backfill"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]

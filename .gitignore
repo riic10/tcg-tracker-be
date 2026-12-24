@@ -11,6 +11,9 @@ node_modules/
 infra/cdk.out/
 *.js.map
 
+# Downloaded by scripts/backfill.py
+.backfill/
+
 # Local env / secrets
 .env
 .env.*
