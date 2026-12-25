@@ -66,13 +66,14 @@ Queries:
 - **All sets in game:** PK = `GAME#{category_id}`
 - **All cards in set:** PK = `SET#{group_id}`
 - **One card:** PK = `CARD#{product_id}` + SK = `META`
-- **Price history of card:** PK = `CARD#{product_id}` + SK = `between('PRICE#{start}', 'PRICE#~')`
+- **Price history of card:** PK = `CARD#{product_id}` + SK = `between('PRICE#{start}', 'PRICE#~')`, or `begins_with('PRICE#')` for `all`
 
 ---
 
 ## API Endpoints
 
-One Lambda serves every endpoint. The last column is the function in `functions/api/tcg_api/handler.py`.
+One Lambda serves every endpoint. The last column is the function in `functions/api/tcg_api/handler.py`.  
+Response fields and errors are described in [docs/api.md](docs/api.md).
 
 | Method | Path                                  | Description                            | Function    |
 | ------ | ------------------------------------- | -------------------------------------- | ----------- |
@@ -90,6 +91,7 @@ One Lambda serves every endpoint. The last column is the function in `functions/
 - `/api/*` goes to API Gateway. Everything else goes to S3.
 - A CloudFront function returns `index.html` for page addresses, so any page can be opened directly.
 - Card images are not stored. They load from TCGplayer's CDN.
+- The frontend repo deploys itself with GitHub Actions. It signs in to AWS through **OIDC**, so no AWS keys are stored in GitHub, and its role can only list and upload files in the site bucket.
 
 ---
 
@@ -122,8 +124,11 @@ One Lambda serves every endpoint. The last column is the function in `functions/
 ## Repo Structure
 
 ```
+.github/workflows/    # CI
 config/
 └── tracked_sets.json # Games and sets to save
+docs/
+└── api.md            # API reference
 functions/
 ├── api/              # Read API
 ├── ingest/           # Daily price ingest
