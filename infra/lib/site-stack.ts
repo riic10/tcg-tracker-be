@@ -14,7 +14,7 @@ import {
   ViewerProtocolPolicy,
 } from 'aws-cdk-lib/aws-cloudfront';
 import { HttpOrigin, S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
-import { BlockPublicAccess, Bucket } from 'aws-cdk-lib/aws-s3';
+import { BlockPublicAccess, Bucket, type IBucket } from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 
 export interface SiteStackProps extends StackProps {
@@ -22,6 +22,8 @@ export interface SiteStackProps extends StackProps {
 }
 
 export class SiteStack extends Stack {
+  readonly files: IBucket;
+
   constructor(scope: Construct, id: string, props: SiteStackProps) {
     super(scope, id, props);
 
@@ -30,6 +32,8 @@ export class SiteStack extends Stack {
       enforceSSL: true,
       removalPolicy: RemovalPolicy.DESTROY,
     });
+
+    this.files = files;
 
     const pageAddress = new Function(this, 'PageAddress', {
       runtime: FunctionRuntime.JS_2_0,
